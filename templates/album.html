@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album Tag Editor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #666;
+            margin-top: 0;
+        }
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .disc-group {
+            margin-top: 20px;
+        }
+        .disc-header {
+            background-color: #e8f5e9;
+            padding: 10px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-top: 15px;
+        }
+        .flash {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .file-path {
+            color: #888;
+            font-size: 12px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ album_info.album }}</h1>
+        <h2>{{ album_info.albumartist }}</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-section">
+            <h3>Edit Album Tags</h3>
+            <form method="POST" action="/update">
+                <div class="form-group">
+                    <label for="album">Album:</label>
+                    <input type="text" id="album" name="album" value="{{ album_info.album }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="albumartist">Album Artist:</label>
+                    <input type="text" id="albumartist" name="albumartist" value="{{ album_info.albumartist }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">Genre:</label>
+                    <input type="text" id="genre" name="genre" value="{{ album_info.genre }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="composer">Composer:</label>
+                    <input type="text" id="composer" name="composer" value="{{ album_info.composer }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="conductor">Conductor:</label>
+                    <input type="text" id="conductor" name="conductor" value="{{ album_info.conductor }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="disc">Disc Number:</label>
+                    <input type="text" id="disc" name="disc" value="{{ album_info.disc }}">
+                    <small style="display: block; color: #666; margin-top: 5px;">
+                        {% if is_multi_disc %}
+                        Multi-disc album. This will update disc number for all {{ tracks|length }} track(s) on this disc.
+                        {% else %}
+                        Optional - set disc number for all tracks
+                        {% endif %}
+                    </small>
+                </div>
+
+                {% for track in tracks %}
+                <input type="hidden" name="files[]" value="{{ track.file }}">
+                {% endfor %}
+
+                <button type="submit">Update Album Tags</button>
+            </form>
+        </div>
+
+        <h3>Tracks ({{ tracks | length }} tracks{% if is_multi_disc %}, Multi-Disc Album{% endif %})</h3>
+
+        {% if is_multi_disc %}
+            {% set current_disc = namespace(value='') %}
+            {% for track in tracks %}
+                {% if track.disc != current_disc.value %}
+                    {% set current_disc.value = track.disc %}
+                    {% if not loop.first %}
+                        </table>
+                    {% endif %}
+                    <div class="disc-header">Disc {{ track.disc }}</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Track</th>
+                                <th>Title</th>
+                                <th>Artist</th>
+                                <th>File</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                {% endif %}
+                <tr>
+                    <td>{{ track.track }}</td>
+                    <td>{{ track.title }}</td>
+                    <td>{{ track.artist }}</td>
+                    <td class="file-path">{{ track.file }}</td>
+                </tr>
+                {% if loop.last %}
+                    </tbody>
+                    </table>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Track</th>
+                        <th>Title</th>
+                        <th>Artist</th>
+                        <th>File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for track in tracks %}
+                    <tr>
+                        <td>{{ track.track }}</td>
+                        <td>{{ track.title }}</td>
+                        <td>{{ track.artist }}</td>
+                        <td class="file-path">{{ track.file }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CUE Studio Pro</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #0d1117; color: #c9d1d9; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; background: #161b22; padding: 25px; border: 1px solid #30363d; border-radius: 8px; }
+        .log { background: #000; color: #39ff14; padding: 15px; border: 1px solid #333; margin-bottom: 20px; font-size: 12px; max-height: 300px; overflow-y: auto; line-height: 1.4; border-left: 4px solid #238636; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        input[type="text"] { background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 10px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border-radius: 4px; }
+        .btn { padding: 12px; border: none; cursor: pointer; font-weight: bold; width: 100%; border-radius: 4px; color: white; }
+        .btn-bulk { background: #f85149; margin-bottom: 15px; }
+        .btn-search { background: #1f6feb; margin-bottom: 20px; }
+        .btn-save { background:#238636; }
+        .btn-art { background:#a371f7; }
+        .btn-apply-art { background:#1f6feb; }
+        .result-item { border-bottom: 1px solid #30363d; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .tag-label { font-size: 11px; color: #8b949e; display: block; margin-bottom: 4px; font-weight: bold; }
+        .panel { background: #21262d; padding: 15px; border-radius: 6px; margin-top: 18px; }
+        .muted { color:#8b949e; font-size: 12px; }
+        .art-card { border: 1px solid #30363d; border-radius: 6px; padding: 12px; margin-bottom: 14px; background:#0d1117; }
+        .art-card-grid { display:grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: start; }
+        .art-thumb { width: 120px; height: 120px; object-fit: cover; border:1px solid #30363d; border-radius: 4px; background:#000; }
+        .row-actions { display:flex; gap:12px; margin-top: 15px; }
+        .row-actions .btn { width:auto; padding: 10px 18px; }
+        .inline-checkbox { display:flex; align-items:center; gap:8px; margin-top:10px; font-size: 12px; color:#c9d1d9; }
+        code { color:#58a6ff; }
+        .nav-bar { display:flex; gap:12px; margin-bottom:20px; align-items:center; }
+        .nav-link { color:#8b949e; font-size:13px; text-decoration:none; padding:6px 12px; border:1px solid #30363d; border-radius:4px; }
+        .nav-link:hover { color:#c9d1d9; border-color:#58a6ff; }
+        .nav-link.active { color:#fff; border-color:#f0883e; background:#21262d; }
+        .missing-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:14px; margin-top:16px; }
+        .missing-card { background:#0d1117; border:1px solid #30363d; border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+        .missing-card h4 { margin:0; font-size:14px; color:#e6edf3; }
+        .missing-card .meta { font-size:11px; color:#8b949e; }
+        .missing-card .folder { font-size:10px; color:#484f58; word-break:break-all; margin-top:2px; }
+        .missing-summary { background:#21262d; border:1px solid #30363d; border-radius:6px; padding:14px; margin-bottom:16px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+        .missing-stat { text-align:center; }
+        .missing-stat .num { font-size:28px; font-weight:bold; color:#f0883e; }
+        .missing-stat .lbl { font-size:11px; color:#8b949e; }
+        .health-panel { background:#10151c; border:1px solid #30363d; border-radius:6px; padding:14px; margin-bottom:18px; }
+        .health-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+        .health-card { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; }
+        .health-title { font-size:11px; color:#8b949e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
+        .health-ok { color:#3fb950; }
+        .health-bad { color:#f85149; }
+        .health-warn { color:#f0883e; }
+        .btn-find-art { background:#a371f7; padding:8px 14px; font-size:12px; }
+        .filter-bar { display:flex; gap:10px; margin-bottom:14px; align-items:center; }
+        .filter-bar input[type="text"] { flex:1; margin-bottom:0; }
+        .filter-bar select { background:#0d1117; color:#c9d1d9; border:1px solid #30363d; padding:8px 10px; border-radius:4px; font-size:13px; }
+        .no-results { color:#8b949e; text-align:center; padding:30px; font-size:13px; }
+        .errors-note { color:#f85149; font-size:11px; margin-top:8px; }
+        .source-badge { display:inline-block; font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px; color:#fff; margin-bottom:6px; letter-spacing:0.5px; }
+        .source-mb    { background:#f0883e; }
+        .source-itunes  { background:#fc3c44; }
+        .source-deezer  { background:#a238ff; }
+        .source-lastfm  { background:#d51007; }
+        .source-discogs { background:#444; }
+        .source-spotify { background:#1db954; color:#000; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📡 CUE Studio Pro</h1>
+
+    <div class="nav-bar">
+        <a href="/" class="nav-link {% if not missing_artwork_mode %}active{% endif %}">🔍 Search & Edit</a>
+        <a href="/missing-artwork" class="nav-link {% if missing_artwork_mode %}active{% endif %}">🖼️ Missing Artwork</a>
+    </div>
+
+    {% if session.last_action_log %}
+        <div class="log"><strong>[TRANSACTION LOG]</strong><br>{% for line in session.last_action_log %}{{ line }}<br>{% endfor %}</div>
+    {% endif %}
+
+    {% if path_health %}
+        <div class="health-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+                <strong>Path Health</strong>
+                <span class="muted">Request ID: <code>{{ path_health.request_id }}</code></span>
+            </div>
+            <div class="health-grid">
+                <div class="health-card">
+                    <div class="health-title">Music Base Path</div>
+                    <div><code>{{ path_health.music_base_path }}</code></div>
+                    <div class="muted" style="margin-top:8px;">
+                        Exists:
+                        <span class="{% if path_health.base_exists %}health-ok{% else %}health-bad{% endif %}">
+                            {{ 'yes' if path_health.base_exists else 'no' }}
+                        </span>
+                        | Directory:
+                        <span class="{% if path_health.base_is_dir %}health-ok{% else %}health-bad{% endif %}">
+                            {{ 'yes' if path_health.base_is_dir else 'no' }}
+                        </span>
+                        | Writable:
+                        <span class="{% if path_health.base_writable %}health-ok{% else %}health-warn{% endif %}">
+                            {{ 'yes' if path_health.base_writable else 'no' }}
+                        </span>
+                    </div>
+                </div>
+                {% if path_health.target_path %}
+                <div class="health-card">
+                    <div class="health-title">Album Folder</div>
+                    <div><code>{{ path_health.target_path }}</code></div>
+                    <div class="muted" style="margin-top:8px;">
+                        Status:
+                        <span class="{% if path_health.target_exists %}health-ok{% else %}health-bad{% endif %}">
+                            {{ path_health.target_note or ('ok' if path_health.target_exists else 'missing') }}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+                {% if path_health.config_warnings %}
+                <div class="health-card">
+                    <div class="health-title">Config Warnings</div>
+                    {% for warning in path_health.config_warnings %}
+                        <div class="health-warn">{{ warning }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% if path_health.target_diag %}
+                <div class="muted" style="margin-top:10px;">Diagnostics:</div>
+                <div class="log" style="margin-top:6px; margin-bottom:0; max-height:180px;">
+                    {% for line in path_health.target_diag %}{{ line }}<br>{% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if missing_artwork_mode %}
+        <div class="missing-summary">
+            <div class="missing-stat">
+                <div class="num">{{ missing_albums|length }}</div>
+                <div class="lbl">Missing Artwork</div>
+            </div>
+            <div class="missing-stat">
+                <div class="num">{{ total_albums }}</div>
+                <div class="lbl">Total Albums</div>
+            </div>
+            <div class="missing-stat">
+                <div class="num" style="color:#238636;">{{ total_albums - missing_albums|length }}</div>
+                <div class="lbl">Have Artwork</div>
+            </div>
+            {% if missing_errors %}
+                <div class="errors-note">⚠️ {{ missing_errors|length }} album(s) skipped (path errors)</div>
+            {% endif %}
+        </div>
+
+        {% if missing_albums %}
+            <div class="filter-bar">
+                <input type="text" id="filterInput" placeholder="Filter by album or artist..." oninput="filterCards()">
+                <select id="sortSelect" onchange="sortCards()">
+                    <option value="artist">Sort: Artist</option>
+                    <option value="album">Sort: Album</option>
+                    <option value="date">Sort: Date</option>
+                </select>
+            </div>
+
+            <div class="missing-grid" id="missingGrid">
+                {% for m in missing_albums %}
+                    <div class="missing-card" data-album="{{ m.album|lower }}" data-artist="{{ m.albumartist|lower }}" data-date="{{ m.date }}">
+                        <h4>{{ m.album or '(Unknown Album)' }}</h4>
+                        <div class="meta">
+                            <strong>{{ m.albumartist or '(Unknown Artist)' }}</strong>
+                            {% if m.date %} · {{ m.date[:4] }}{% endif %}
+                        </div>
+                        <div class="folder">{{ m.folder_phys }}</div>
+                        <form action="/missing-artwork/search-one" method="POST" style="margin-top:4px;">
+                            <input type="hidden" name="album" value="{{ m.album }}">
+                            <input type="hidden" name="albumartist" value="{{ m.albumartist }}">
+                            <input type="hidden" name="rep_uri" value="{{ m.rep_uri }}">
+                            <button type="submit" class="btn btn-find-art">Find Artwork →</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="no-results" id="noResults" style="display:none;">No albums match your filter.</div>
+        {% else %}
+            <div class="no-results">✅ All albums have artwork — nothing to fix!</div>
+        {% endif %}
+
+        <script>
+        function filterCards() {
+            const q = document.getElementById('filterInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.missing-card');
+            let visible = 0;
+            cards.forEach(c => {
+                const match = c.dataset.album.includes(q) || c.dataset.artist.includes(q);
+                c.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            document.getElementById('noResults').style.display = visible === 0 ? '' : 'none';
+        }
+
+        function sortCards() {
+            const by = document.getElementById('sortSelect').value;
+            const grid = document.getElementById('missingGrid');
+            const cards = Array.from(grid.querySelectorAll('.missing-card'));
+            cards.sort((a, b) => {
+                const va = a.dataset[by] || '';
+                const vb = b.dataset[by] || '';
+                return va.localeCompare(vb);
+            });
+            cards.forEach(c => grid.appendChild(c));
+        }
+        </script>
+
+    {% elif not edit_mode %}
+        <form method="GET" style="background: #21262d; padding: 15px; border-radius: 6px;">
+            <div class="grid">
+                <input type="text" name="album" placeholder="Album Title..." value="{{ album }}">
+                <input type="text" name="albumartist" placeholder="Artist..." value="{{ albumartist }}">
+            </div>
+            <button type="submit" class="btn btn-search">Search Database</button>
+        </form>
+
+        {% if results %}
+            {% for res in results %}
+            <div style="background:#0d1117; border:1px solid #30363d; border-radius:6px; margin-bottom:24px;">
+
+                {# ── Album header ─────────────────────────────────────────── #}
+                <div style="padding:12px 16px; border-bottom:1px solid #30363d; display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <strong style="font-size:15px;">{{ res.Album }}</strong><br>
+                        <small style="color:#8b949e;">{{ res.AlbumArtist }}</small>
+                        {% if res._folder_phys %}<br><small style="color:#6e7681; font-size:10px; font-family:monospace;">{{ res._folder_phys }}</small>{% endif %}
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-shrink:0; margin-left:16px;">
+                        <a href="{{ url_for('index', sel_album=res.Album, sel_artist=res.AlbumArtist) }}" style="color:#58a6ff; font-size:12px;">Edit Tags</a>
+                        <a href="{{ url_for('find_art_for_album', album=res.Album, albumartist=res.AlbumArtist) }}" style="color:#a371f7; font-size:12px;">Find Art</a>
+                    </div>
+                </div>
+
+                {# ── Album-level tag editor ────────────────────────────────── #}
+                {% set loop_album = loop.index %}
+                <details style="border-bottom:1px solid #21262d;">
+                    <summary style="padding:8px 16px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
+                        <span style="color:#3fb950;">▶</span> Edit all discs (album level)
+                    </summary>
+                    <div style="padding:12px 16px 16px;">
+                        <form action="/update" method="POST">
+                            <div class="grid" style="margin-bottom:10px;">
+                                {% for k, v in tags.items() %}
+                                <div>
+                                    <span class="tag-label">{{ v.display_name }}</span>
+                                    <input type="text" name="{{ k }}" value="{{ res._album_info[k]|flatten }}" placeholder="(unchanged)">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% for u in res._all_uris %}
+                                <input type="hidden" name="uris[]" value="{{ u }}">
+                            {% endfor %}
+                            <button type="submit" class="btn btn-save" style="width:auto; padding:6px 18px;" onclick="return confirm('Apply to ALL discs of this album?')">Save Album Tags</button>
+                        </form>
+                    </div>
+                </details>
+
+                {# ── Per-disc sections ─────────────────────────────────────── #}
+                {% for disc in res._discs %}
+                <details {% if not res._multi_disc %}open{% endif %} style="{% if not loop.last %}border-bottom:1px solid #21262d;{% endif %}">
+                    <summary style="padding:8px 16px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
+                        <span style="color:#58a6ff;">▶</span>
+                        {% if res._multi_disc %}Disc {{ disc.disc }} — {{ disc.tracks|length }} track(s){% else %}{{ disc.tracks|length }} track(s){% endif %}
+                    </summary>
+
+                    {# Track list #}
+                    <table style="width:100%; border-collapse:collapse; font-size:11px; margin:0;">
+                        {% for t in disc.tracks %}
+                        <tr style="border-bottom:1px solid #161b22;">
+                            <td style="padding:3px 8px 3px 24px; color:#8b949e; width:36px;">{{ t.Track or '—' }}</td>
+                            <td style="padding:3px 8px; color:#c9d1d9;">{{ t.Title or t.Uri.split('/')[-1] }}</td>
+                            <td style="padding:3px 8px; color:#8b949e; text-align:right; width:55px;">
+                                {% set dur = (t.Duration or 0)|int %}
+                                {% if dur %}{{ '%d:%02d' % (dur // 60, dur % 60) }}{% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+
+                    {# Disc-level tag editor #}
+                    {% if res._multi_disc %}
+                    <div style="padding:12px 16px 14px; background:#0d1117;">
+                        <form action="/update" method="POST">
+                            <div class="grid" style="margin-bottom:10px;">
+                                {% for k, v in tags.items() %}
+                                <div>
+                                    <span class="tag-label">{{ v.display_name }}</span>
+                                    <input type="text" name="{{ k }}" value="{{ disc.info[k]|flatten }}" placeholder="(unchanged)">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% for u in disc.uris %}
+                                <input type="hidden" name="uris[]" value="{{ u }}">
+                            {% endfor %}
+                            <button type="submit" class="btn btn-save" style="width:auto; padding:6px 18px;">Save Disc {{ disc.disc }} Tags</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </details>
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+            {# ── Cross-album bulk update ───────────────────────────────────── #}
+            {% if results|length > 1 %}
+            <details style="background:#161b22; border:1px solid #30363d; border-radius:6px; margin-top:8px;">
+                <summary style="padding:10px 14px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none;">▶ Bulk update all {{ results|length }} albums</summary>
+                <div style="padding:12px 16px 16px;">
+                    <form action="/update" method="POST">
+                        <input type="hidden" name="bulk" value="true">
+                        <div class="grid" style="margin-bottom:10px;">
+                            {% for k, v in tags.items() %}
+                            <div>
+                                <span class="tag-label">{{ v.display_name }}</span>
+                                <input type="text" name="{{ k }}" placeholder="New value...">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% for res in results %}
+                            <input type="hidden" name="album_artist_pairs[]" value="{{ res.Album }}||{{ res.AlbumArtist }}">
+                        {% endfor %}
+                        <button type="submit" class="btn btn-bulk" style="width:auto; padding:6px 18px;" onclick="return confirm('Apply to ALL {{ results|length }} albums?')">Commit Bulk Update</button>
+                    </form>
+                </div>
+            </details>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        {# Single unified form — tag inputs are shared between Save and Find Artwork actions #}
+        <form id="editForm" action="/update" method="POST">
+            <h2 style="margin-bottom:14px;">Editing: {{ album_info.album }}</h2>
+            <div class="grid">
+                {% for k, v in tags.items() %}
+                <div>
+                    <span class="tag-label">{{ v.display_name }}</span>
+                    <input type="text" id="field_{{ k }}" name="{{ k }}" value="{{ album_info[k]|flatten }}">
+                </div>
+                {% endfor %}
+            </div>
+
+            {% for t in tracks %}
+                <input type="hidden" name="uris[]" value="{{ t.Uri }}">
+            {% endfor %}
+
+            <div class="row-actions">
+                <button type="submit" class="btn btn-save">Save Album Changes</button>
+            </div>
+        </form>
+
+        {% if tracks %}
+        <div class="panel" style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0;">Tracks ({{ tracks|length }})</h3>
+                <button type="button" onclick="toggleTracks()" id="tracksToggle" style="background:none;border:1px solid #30363d;color:#8b949e;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;">Hide</button>
+            </div>
+            <div id="tracksTable">
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                <thead>
+                    <tr style="color:#8b949e; border-bottom:1px solid #30363d; text-align:left;">
+                        <th style="padding:5px 8px; width:36px;">#</th>
+                        <th style="padding:5px 8px;">Title</th>
+                        <th style="padding:5px 8px; width:60px; text-align:right;">Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% set ns = namespace(current_disc=None) %}
+                {% for t in tracks %}
+                    {% set disc_val = (t.Disc or t.get('disc','') or '')|string|trim %}
+                    {% if disc_val and disc_val != ns.current_disc %}
+                        {% set ns.current_disc = disc_val %}
+                        <tr>
+                            <td colspan="3" style="padding:6px 8px 3px 8px; color:#8b949e; font-size:11px; font-weight:600; letter-spacing:.05em; border-bottom:1px solid #30363d; background:#161b22;">
+                                DISC {{ disc_val }}
+                            </td>
+                        </tr>
+                    {% endif %}
+                    <tr style="border-bottom:1px solid #21262d;">
+                        <td style="padding:5px 8px; color:#8b949e;">{{ t.Track or t.get('track','') or '—' }}</td>
+                        <td style="padding:5px 8px; color:#c9d1d9;">{{ t.Title or t.get('title','') or t.Uri.split('/')[-1] }}</td>
+                        <td style="padding:5px 8px; color:#8b949e; text-align:right;">
+                            {% set dur = (t.Duration or t.get('duration', 0))|int %}
+                            {% if dur %}{{ '%d:%02d' % (dur // 60, dur % 60) }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <script>
+        function toggleTracks() {
+            var el = document.getElementById('tracksTable');
+            var btn = document.getElementById('tracksToggle');
+            if (el.style.display === 'none') { el.style.display = ''; btn.textContent = 'Hide'; }
+            else { el.style.display = 'none'; btn.textContent = 'Show'; }
+        }
+        </script>
+        {% endif %}
+
+        <form id="artworkForm" action="/artwork/search" method="POST" class="panel">
+            <h3 style="margin-top:0;">Artwork Search</h3>
+            <p class="muted" style="margin:0 0 10px 0; font-size:12px;">
+                Tag fields above are used for the search — edit them first for better results.
+            </p>
+
+            {# Hidden mirrors — JS keeps these in sync with the live tag inputs above #}
+            {% for k in tags %}
+                <input type="hidden" id="art_{{ k }}" name="{{ k }}" value="{{ album_info[k]|flatten }}">
+            {% endfor %}
+            {% for t in tracks %}
+                {% if t.Title %}
+                    <input type="hidden" name="track_titles[]" value="{{ t.Title }}">
+                {% endif %}
+            {% endfor %}
+            {% for t in tracks %}
+                <input type="hidden" name="uris[]" value="{{ t.Uri }}">
+            {% endfor %}
+
+            {% if artwork_status %}
+                <div class="muted">Folder: <code>{{ artwork_status.folder_phys }}</code></div>
+                <div class="muted" style="margin-top:6px;">
+                    Existing artwork:
+                    {% if artwork_status.existing_files %}
+                        {{ artwork_status.existing_files|join(', ') }}
+                    {% else %}
+                        none
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="muted">No local album folder was resolved. You can review matches, but apply actions are disabled.</div>
+            {% endif %}
+
+            <div class="row-actions">
+                <button type="submit" class="btn btn-art" onclick="syncArtworkFields()">Find Artwork</button>
+            </div>
+        </form>
+
+        <script>
+        // Sync live tag input values into the artwork form's hidden mirrors on demand
+        function syncArtworkFields() {
+            {% for k in tags %}
+            (function() {
+                var src = document.getElementById('field_{{ k }}');
+                var dst = document.getElementById('art_{{ k }}');
+                if (src && dst) dst.value = src.value;
+            })();
+            {% endfor %}
+        }
+        // Also sync on any input change so the user gets instant feedback
+        document.querySelectorAll('#editForm input[type="text"]').forEach(function(inp) {
+            inp.addEventListener('input', syncArtworkFields);
+        });
+        syncArtworkFields();
+        </script>
+
+        {% if artwork_candidates is not none %}
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <h3 style="margin:0;">Artwork Candidates ({{ artwork_candidates|length }})</h3>
+                    {% if artwork_candidates %}
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:11px; color:#8b949e;">Filter:</span>
+                        <button type="button" class="source-filter-btn active" data-source="all" onclick="filterSource(this)">All</button>
+                        {% set sources = [] %}
+                        {% for c in artwork_candidates %}{% if c.source not in sources %}{% set _ = sources.append(c.source) %}{% endif %}{% endfor %}
+                        {% for src in sources %}
+                            <button type="button" class="source-filter-btn" data-source="{{ src }}" onclick="filterSource(this)">{{ src }}</button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if not artwork_candidates %}
+                    <div class="muted">No candidates found.</div>
+                {% endif %}
+
+                {% for c in artwork_candidates %}
+                    {% set src_class = "source-" + c.source|lower|replace(".","") %}
+                    <div class="art-card" data-source="{{ c.source }}">
+                        <div class="art-card-grid">
+                            <div>
+                                {% if c.thumb_url %}
+                                    <img class="art-thumb" src="{{ c.thumb_url }}" alt="cover thumbnail" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="art-thumb" style="display:none;align-items:center;justify-content:center;color:#8b949e;font-size:11px;">No Art</div>
+                                {% else %}
+                                    <div class="art-thumb" style="display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:11px;">No Art</div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <span class="source-badge {{ src_class }}">{{ c.source }}</span>
+                                <div><strong>{{ c.title }}</strong></div>
+                                <div class="muted" style="margin-top:4px;">{{ c.artist_credit }}</div>
+                                <div class="muted" style="margin-top:8px;">Date: {{ c.date or '—' }} | Label: {{ c.label or '—' }} | Country: {{ c.country or '—' }} | Status: {{ c.status or '—' }}</div>
+                                <div class="muted" style="margin-top:6px;">Score: {{ c.score }}{% if c.release_id %} | Release ID: <code>{{ c.release_id }}</code>{% endif %}{% if c.releasegroup_id %} | RG: <code>{{ c.releasegroup_id }}</code>{% endif %}</div>
+                                {% if c.track_match_note %}
+                                    <div class="muted" style="margin-top:6px;">Track evidence: {{ c.track_match_note }}</div>
+                                {% endif %}
+
+                                {# Shared hidden fields used by both action forms below #}
+                                {% set form_id = loop.index %}
+
+                                {# --- Action 1: Cover art only (+ MBIDs if available) --- #}
+                                {% if tracks %}
+                                    <form action="/artwork/apply" method="POST" style="margin-top:12px;">
+                                        {% for k, v in tags.items() %}
+                                            <input type="hidden" name="{{ k }}" value="{{ album_info[k]|flatten }}">
+                                        {% endfor %}
+                                        {% for t in tracks %}
+                                            <input type="hidden" name="uris[]" value="{{ t.Uri }}">
+                                        {% endfor %}
+                                        <input type="hidden" name="release_id" value="{{ c.release_id }}">
+                                        <input type="hidden" name="releasegroup_id" value="{{ c.releasegroup_id }}">
+                                        <input type="hidden" name="image_url" value="{{ c.image_url }}">
+
+                                        <label class="inline-checkbox">
+                                            <input type="checkbox" name="overwrite_cover" value="true">
+                                            Overwrite existing cover.jpg if present
+                                        </label>
+
+                                        <div class="row-actions">
+                                            <button type="submit" class="btn btn-apply-art">
+                                                Use Cover{% if c.release_id %} + MBIDs{% endif %}
+                                            </button>
+                                        </div>
+                                    </form>
+                                {% else %}
+                                    <div class="muted" style="margin-top:12px;">Apply disabled until this album can be matched to local tracks.</div>
+                                {% endif %}
+
+                                {# --- Action 2: Cover + update album tags from this match --- #}
+                                {% if tracks and (c.title or c.artist_credit or c.date or c.label) %}
+                                <div style="border-top:1px solid #30363d; margin-top:10px; padding-top:10px;">
+                                    <div style="font-size:11px; color:#8b949e; margin-bottom:6px;">Update album tags from this match:</div>
+                                    <form action="/artwork/apply-with-tags" method="POST">
+                                        {% for k, v in tags.items() %}
+                                            <input type="hidden" name="{{ k }}" value="{{ album_info[k]|flatten }}">
+                                        {% endfor %}
+                                        {% for t in tracks %}
+                                            <input type="hidden" name="uris[]" value="{{ t.Uri }}">
+                                        {% endfor %}
+                                        <input type="hidden" name="release_id" value="{{ c.release_id }}">
+                                        <input type="hidden" name="releasegroup_id" value="{{ c.releasegroup_id }}">
+                                        <input type="hidden" name="image_url" value="{{ c.image_url }}">
+                                        <input type="hidden" name="c_album" value="{{ c.title }}">
+                                        <input type="hidden" name="c_albumartist" value="{{ c.artist_credit }}">
+                                        <input type="hidden" name="c_date" value="{{ c.date }}">
+                                        <input type="hidden" name="c_label" value="{{ c.label }}">
+
+                                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+                                            {% if c.title %}<div class="muted" style="font-size:11px;">Album: <strong style="color:#c9d1d9;">{{ c.title }}</strong></div>{% endif %}
+                                            {% if c.artist_credit %}<div class="muted" style="font-size:11px;">Artist: <strong style="color:#c9d1d9;">{{ c.artist_credit }}</strong></div>{% endif %}
+                                            {% if c.date %}<div class="muted" style="font-size:11px;">Date: <strong style="color:#c9d1d9;">{{ c.date }}</strong></div>{% endif %}
+                                            {% if c.label %}<div class="muted" style="font-size:11px;">Label: <strong style="color:#c9d1d9;">{{ c.label }}</strong></div>{% endif %}
+                                        </div>
+
+                                        <label class="inline-checkbox">
+                                            <input type="checkbox" name="overwrite_cover" value="true">
+                                            Overwrite existing cover.jpg
+                                        </label>
+
+                                        <div class="row-actions">
+                                            <button type="submit" class="btn" style="background:#0d8a6e;">
+                                                Use Cover + Update Tags
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <style>
+            .source-filter-btn { background:#21262d; color:#8b949e; border:1px solid #30363d; padding:4px 10px; border-radius:12px; font-size:11px; cursor:pointer; font-weight:bold; }
+            .source-filter-btn.active { color:#fff; border-color:#58a6ff; background:#1f6feb33; }
+            </style>
+            <script>
+            function filterSource(btn) {
+                document.querySelectorAll('.source-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const src = btn.dataset.source;
+                document.querySelectorAll('.art-card').forEach(card => {
+                    card.style.display = (src === 'all' || card.dataset.source === src) ? '' : 'none';
+                });
+            }
+            </script>
+        {% endif %}
+
+        <p style="text-align:center; margin-top:18px;">
+            {% if from_missing %}
+                <a href="/missing-artwork" style="color:#f0883e;">← Back to Missing Artwork</a>
+                &nbsp;&nbsp;
+            {% endif %}
+            <a href="/" style="color:#f85149;">Back to Search</a>
+        </p>
+    {% endif %}
+</div>
+</body>
+</html>
