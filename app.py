@@ -274,6 +274,17 @@ def render_page(template_name, **context):
     return render_template(template_name, **context)
 
 
+def append_path_diagnostics(log, target_path, intro=None):
+    if intro:
+        log.append(f"[{now_ts()}] {intro}")
+    if target_path:
+        exists, resolved, note = check_phys_path(target_path)
+        log.append(f"[{now_ts()}] Path diagnostic: {resolved} | exists={exists} | note={note}")
+        if not exists:
+            for diag in diagnose_path(target_path):
+                log.append(f"[{now_ts()}] {diag}")
+
+
 def _flatten_dict(d):
     """Recursively flatten all list/list-repr values in a dict."""
     if not isinstance(d, dict):
@@ -1555,7 +1566,12 @@ def index():
         albums = data.get("result", {}).get("data", []) if data and "result" in data else []
 
         if not albums and data and "error" in data:
-            session['last_action_log'] = [f"[{now_ts()}] ❌ Search failed: {data['error']}"]
+            session['last_action_log'] = [
+                f"[{now_ts()}] ❌ Search failed: {data['error']}",
+                f"[{now_ts()}] Search expression: {expr}",
+                f"[{now_ts()}] Search terms: album={al!r} albumartist={ar!r}",
+                f"[{now_ts()}] Request fields: ['Album', 'AlbumArtist', 'uri']",
+            ]
 
         for album_row in albums:
             alb_name = _flatten(album_row.get("Album", ""))
@@ -1669,6 +1685,7 @@ def artwork_search():
 
     if not uris:
         add_action_log(log, op_id, "❌ No URIs supplied for artwork search.", level="warning")
+        log.append(f"[{now_ts()}] Submitted track titles: {album_info.get('track_titles', [])[:5]}")
         session['last_action_log'] = log
         return redirect(url_for('index'))
 
@@ -1683,6 +1700,8 @@ def artwork_search():
             log.append(f"[{now_ts()}] No existing artwork found.")
     except Exception as e:
         add_action_log(log, op_id, f"❌ Folder resolution failed: {e}", level="error")
+        log.append(f"[{now_ts()}] URI[0]: {uris[0]}")
+        append_path_diagnostics(log, get_phys_path(uris[0]), "Filesystem diagnostics for artwork search")
         session['last_action_log'] = log
         return redirect(url_for('index'))
 
@@ -1693,6 +1712,7 @@ def artwork_search():
             log.append(f"[{now_ts()}] ⚠️ {src}: {err}")
     except Exception as e:
         add_action_log(log, op_id, f"❌ Artwork search failed: {e}", level="error")
+        log.append(f"[{now_ts()}] Album info used: {album_info}")
         session['last_action_log'] = log
         return redirect(url_for('index'))
 
@@ -1763,8 +1783,7 @@ def artwork_apply():
         log.append(f"[{now_ts()}] 💡 MUSIC_BASE_PATH='{MUSIC_BASE_PATH}'")
         try:
             raw_phys, _ = get_album_folder_and_update_uri_from_track_uri(uris[0])
-            for diag in diagnose_path(raw_phys):
-                log.append(f"[{now_ts()}] {diag}")
+            append_path_diagnostics(log, raw_phys, "Filesystem diagnostics for artwork apply")
         except Exception:
             pass
         return _fail_redirect(album_info, uris, log)
@@ -1786,6 +1805,7 @@ def artwork_apply():
             return _fail_redirect(album_info, uris, log)
         except Exception as e:
             log.append(f"[{now_ts()}] ❌ Artwork save failed: {type(e).__name__}: {e}")
+            append_path_diagnostics(log, folder_phys, "Filesystem diagnostics after artwork save failure")
             return _fail_redirect(album_info, uris, log)
     else:
         log.append(f"[{now_ts()}] ℹ️ No image URL supplied — skipping cover download.")
@@ -1870,6 +1890,11 @@ def artwork_apply_with_tags():
     except Exception as e:
         log.append(f"[{now_ts()}] ❌ Folder resolution failed: {type(e).__name__}: {e}")
         log.append(f"[{now_ts()}] 💡 MUSIC_BASE_PATH='{MUSIC_BASE_PATH}'")
+        try:
+            raw_phys, _ = get_album_folder_and_update_uri_from_track_uri(uris[0])
+            append_path_diagnostics(log, raw_phys, "Filesystem diagnostics for artwork apply-with-tags")
+        except Exception:
+            pass
         return _fail_redirect(existing, uris, log)
 
     artwork_status = {
@@ -1890,6 +1915,7 @@ def artwork_apply_with_tags():
             return _fail_redirect(existing, uris, log)
         except Exception as e:
             log.append(f"[{now_ts()}] ❌ Artwork save failed: {type(e).__name__}: {e}")
+            append_path_diagnostics(log, folder_phys, "Filesystem diagnostics after artwork save failure")
             return _fail_redirect(existing, uris, log)
 
     # Write all tags
@@ -1932,6 +1958,7 @@ def missing_artwork():
 
     if not data or "result" not in data:
         add_action_log(log, op_id, f"❌ Failed to retrieve album list: {data.get('error', 'unknown error')}", level="error")
+        log.append(f"[{now_ts()}] Request fields: ['Album', 'AlbumArtist', 'Date', 'uri']")
         session['last_action_log'] = log
         return redirect(url_for('index'))
 
@@ -2061,6 +2088,7 @@ def find_art_for_album():
             }
         except Exception as e:
             log.append(f"[{now_ts()}] ❌ Folder resolution failed: {e}")
+            append_path_diagnostics(log, get_phys_path(uris[0]), "Filesystem diagnostics for find-art")
             session['last_action_log'] = log
             return redirect(url_for('index'))
 
@@ -2071,6 +2099,7 @@ def find_art_for_album():
             log.append(f"[{now_ts()}] ⚠️ {src}: {err}")
     except Exception as e:
         add_action_log(log, op_id, f"❌ Artwork search failed: {e}", level="error")
+        log.append(f"[{now_ts()}] Album info used: {album_info}")
         candidates = []
 
     def _tn(t):
@@ -2148,6 +2177,7 @@ def missing_artwork_search_one():
         }
     except Exception as e:
         add_action_log(log, op_id, f"❌ Folder resolution failed: {e}", level="error")
+        append_path_diagnostics(log, get_phys_path(uris[0]), "Filesystem diagnostics for missing-art lookup")
         session['last_action_log'] = log
         return redirect(url_for('missing_artwork'))
 
@@ -2158,6 +2188,7 @@ def missing_artwork_search_one():
             log.append(f"[{now_ts()}] ⚠️ {src}: {err}")
     except Exception as e:
         add_action_log(log, op_id, f"❌ Artwork search failed: {e}", level="error")
+        log.append(f"[{now_ts()}] Album info used: {album_info}")
         candidates = []
 
     track_stubs = [{"Uri": u} for u in uris]

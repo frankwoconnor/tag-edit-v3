@@ -3,54 +3,68 @@
 <head>
     <title>CUE Studio Pro</title>
     <style>
-        body { font-family: 'Courier New', monospace; background: #0d1117; color: #c9d1d9; padding: 20px; }
-        .container { max-width: 1100px; margin: auto; background: #161b22; padding: 25px; border: 1px solid #30363d; border-radius: 8px; }
-        .log { background: #000; color: #39ff14; padding: 15px; border: 1px solid #333; margin-bottom: 20px; font-size: 12px; max-height: 300px; overflow-y: auto; line-height: 1.4; border-left: 4px solid #238636; }
+        :root {
+            --bg: #f7f5ef;
+            --paper: #fffdf8;
+            --paper-2: #fffaf0;
+            --line: #ddd4c6;
+            --line-soft: #ebe4d8;
+            --text: #2b2a28;
+            --muted: #756d62;
+            --accent: #5c7c5a;
+            --accent-2: #8b6f47;
+            --danger: #b25544;
+            --shadow: 0 18px 48px rgba(99, 82, 57, 0.08);
+        }
+        body { font-family: Georgia, "Times New Roman", serif; background: linear-gradient(180deg, #fbfaf6 0%, var(--bg) 100%); color: var(--text); padding: 24px; }
+        .container { max-width: 1180px; margin: auto; background: var(--paper); padding: 32px; border: 1px solid var(--line-soft); border-radius: 18px; box-shadow: var(--shadow); }
+        .log { background: #f8f4ea; color: #41392d; padding: 15px; border: 1px solid var(--line); margin-bottom: 20px; font-size: 12px; max-height: 320px; overflow-y: auto; line-height: 1.5; border-radius: 12px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        input[type="text"] { background: #0d1117; color: #fff; border: 1px solid #30363d; padding: 10px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border-radius: 4px; }
-        .btn { padding: 12px; border: none; cursor: pointer; font-weight: bold; width: 100%; border-radius: 4px; color: white; }
-        .btn-bulk { background: #f85149; margin-bottom: 15px; }
-        .btn-search { background: #1f6feb; margin-bottom: 20px; }
-        .btn-save { background:#238636; }
-        .btn-art { background:#a371f7; }
-        .btn-apply-art { background:#1f6feb; }
-        .result-item { border-bottom: 1px solid #30363d; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .tag-label { font-size: 11px; color: #8b949e; display: block; margin-bottom: 4px; font-weight: bold; }
-        .panel { background: #21262d; padding: 15px; border-radius: 6px; margin-top: 18px; }
-        .muted { color:#8b949e; font-size: 12px; }
-        .art-card { border: 1px solid #30363d; border-radius: 6px; padding: 12px; margin-bottom: 14px; background:#0d1117; }
+        input[type="text"] { background: #fff; color: var(--text); border: 1px solid var(--line); padding: 11px 12px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border-radius: 10px; font-size: 14px; }
+        input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92, 124, 90, 0.12); }
+        .btn { padding: 12px 16px; border: 1px solid transparent; cursor: pointer; font-weight: 600; width: 100%; border-radius: 999px; color: white; font-family: inherit; letter-spacing: 0.01em; }
+        .btn-bulk { background: var(--danger); margin-bottom: 15px; }
+        .btn-search { background: var(--accent); margin-bottom: 20px; }
+        .btn-save { background: var(--accent); }
+        .btn-art { background: var(--accent-2); }
+        .btn-apply-art { background: #6e8c9b; }
+        .result-item { border-bottom: 1px solid var(--line-soft); padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .tag-label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+        .panel { background: var(--paper-2); padding: 18px; border-radius: 16px; margin-top: 18px; border: 1px solid var(--line-soft); }
+        .muted { color: var(--muted); font-size: 12px; }
+        .art-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; background: #fff; box-shadow: 0 8px 24px rgba(99, 82, 57, 0.05); }
         .art-card-grid { display:grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: start; }
-        .art-thumb { width: 120px; height: 120px; object-fit: cover; border:1px solid #30363d; border-radius: 4px; background:#000; }
+        .art-thumb { width: 120px; height: 120px; object-fit: cover; border:1px solid var(--line); border-radius: 12px; background:#f1ece3; }
         .row-actions { display:flex; gap:12px; margin-top: 15px; }
         .row-actions .btn { width:auto; padding: 10px 18px; }
-        .inline-checkbox { display:flex; align-items:center; gap:8px; margin-top:10px; font-size: 12px; color:#c9d1d9; }
-        code { color:#58a6ff; }
+        .inline-checkbox { display:flex; align-items:center; gap:8px; margin-top:10px; font-size: 12px; color:var(--text); }
+        code { color: #7f5c2e; }
         .nav-bar { display:flex; gap:12px; margin-bottom:20px; align-items:center; }
-        .nav-link { color:#8b949e; font-size:13px; text-decoration:none; padding:6px 12px; border:1px solid #30363d; border-radius:4px; }
-        .nav-link:hover { color:#c9d1d9; border-color:#58a6ff; }
-        .nav-link.active { color:#fff; border-color:#f0883e; background:#21262d; }
+        .nav-link { color:var(--muted); font-size:13px; text-decoration:none; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+        .nav-link:hover { color:var(--text); border-color:var(--accent); }
+        .nav-link.active { color:#fff; border-color:var(--accent); background:var(--accent); }
         .missing-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:14px; margin-top:16px; }
-        .missing-card { background:#0d1117; border:1px solid #30363d; border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:8px; }
-        .missing-card h4 { margin:0; font-size:14px; color:#e6edf3; }
-        .missing-card .meta { font-size:11px; color:#8b949e; }
-        .missing-card .folder { font-size:10px; color:#484f58; word-break:break-all; margin-top:2px; }
-        .missing-summary { background:#21262d; border:1px solid #30363d; border-radius:6px; padding:14px; margin-bottom:16px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+        .missing-card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+        .missing-card h4 { margin:0; font-size:15px; color:var(--text); }
+        .missing-card .meta { font-size:11px; color:var(--muted); }
+        .missing-card .folder { font-size:10px; color:#9b8f7f; word-break:break-all; margin-top:2px; }
+        .missing-summary { background:var(--paper-2); border:1px solid var(--line-soft); border-radius:16px; padding:14px; margin-bottom:16px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
         .missing-stat { text-align:center; }
-        .missing-stat .num { font-size:28px; font-weight:bold; color:#f0883e; }
-        .missing-stat .lbl { font-size:11px; color:#8b949e; }
-        .health-panel { background:#10151c; border:1px solid #30363d; border-radius:6px; padding:14px; margin-bottom:18px; }
+        .missing-stat .num { font-size:28px; font-weight:bold; color:var(--accent-2); }
+        .missing-stat .lbl { font-size:11px; color:var(--muted); }
+        .health-panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:18px; }
         .health-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
-        .health-card { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:12px; }
-        .health-title { font-size:11px; color:#8b949e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
-        .health-ok { color:#3fb950; }
-        .health-bad { color:#f85149; }
-        .health-warn { color:#f0883e; }
-        .btn-find-art { background:#a371f7; padding:8px 14px; font-size:12px; }
+        .health-card { background:var(--paper-2); border:1px solid var(--line-soft); border-radius:12px; padding:12px; }
+        .health-title { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
+        .health-ok { color:#4b7a4c; }
+        .health-bad { color:var(--danger); }
+        .health-warn { color:var(--accent-2); }
+        .btn-find-art { background:var(--accent-2); padding:8px 14px; font-size:12px; }
         .filter-bar { display:flex; gap:10px; margin-bottom:14px; align-items:center; }
         .filter-bar input[type="text"] { flex:1; margin-bottom:0; }
-        .filter-bar select { background:#0d1117; color:#c9d1d9; border:1px solid #30363d; padding:8px 10px; border-radius:4px; font-size:13px; }
-        .no-results { color:#8b949e; text-align:center; padding:30px; font-size:13px; }
-        .errors-note { color:#f85149; font-size:11px; margin-top:8px; }
+        .filter-bar select { background:#fff; color:var(--text); border:1px solid var(--line); padding:8px 10px; border-radius:10px; font-size:13px; }
+        .no-results { color:var(--muted); text-align:center; padding:30px; font-size:13px; }
+        .errors-note { color:var(--danger); font-size:11px; margin-top:8px; }
         .source-badge { display:inline-block; font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px; color:#fff; margin-bottom:6px; letter-spacing:0.5px; }
         .source-mb    { background:#f0883e; }
         .source-itunes  { background:#fc3c44; }
@@ -58,75 +72,35 @@
         .source-lastfm  { background:#d51007; }
         .source-discogs { background:#444; }
         .source-spotify { background:#1db954; color:#000; }
+        .hero { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:24px; }
+        .hero h1 { margin:0; font-size:38px; font-weight:500; letter-spacing:-0.03em; }
+        .hero p { margin:8px 0 0 0; color:var(--muted); max-width:560px; font-size:15px; line-height:1.5; }
+        .advanced { margin-top:26px; border:1px solid var(--line-soft); border-radius:16px; background:var(--paper-2); }
+        .advanced summary { cursor:pointer; padding:14px 18px; color:var(--muted); font-size:14px; }
+        .advanced-body { padding:0 18px 18px 18px; }
+        .subtle-link { color:var(--accent-2); text-decoration:none; }
+        @media (max-width: 800px) {
+            body { padding: 12px; }
+            .container { padding: 20px; }
+            .grid { grid-template-columns: 1fr; }
+            .hero { flex-direction: column; align-items: flex-start; }
+            .art-card-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <h1>📡 CUE Studio Pro</h1>
-
-    <div class="nav-bar">
-        <a href="/" class="nav-link {% if not missing_artwork_mode %}active{% endif %}">🔍 Search & Edit</a>
-        <a href="/missing-artwork" class="nav-link {% if missing_artwork_mode %}active{% endif %}">🖼️ Missing Artwork</a>
+    <div class="hero">
+        <div>
+            <h1>CUE Studio Pro</h1>
+            <p>Browse albums, make clean tag edits, and manage artwork without the interface getting in the way.</p>
+        </div>
     </div>
 
-    {% if session.last_action_log %}
-        <div class="log"><strong>[TRANSACTION LOG]</strong><br>{% for line in session.last_action_log %}{{ line }}<br>{% endfor %}</div>
-    {% endif %}
-
-    {% if path_health %}
-        <div class="health-panel">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
-                <strong>Path Health</strong>
-                <span class="muted">Request ID: <code>{{ path_health.request_id }}</code></span>
-            </div>
-            <div class="health-grid">
-                <div class="health-card">
-                    <div class="health-title">Music Base Path</div>
-                    <div><code>{{ path_health.music_base_path }}</code></div>
-                    <div class="muted" style="margin-top:8px;">
-                        Exists:
-                        <span class="{% if path_health.base_exists %}health-ok{% else %}health-bad{% endif %}">
-                            {{ 'yes' if path_health.base_exists else 'no' }}
-                        </span>
-                        | Directory:
-                        <span class="{% if path_health.base_is_dir %}health-ok{% else %}health-bad{% endif %}">
-                            {{ 'yes' if path_health.base_is_dir else 'no' }}
-                        </span>
-                        | Writable:
-                        <span class="{% if path_health.base_writable %}health-ok{% else %}health-warn{% endif %}">
-                            {{ 'yes' if path_health.base_writable else 'no' }}
-                        </span>
-                    </div>
-                </div>
-                {% if path_health.target_path %}
-                <div class="health-card">
-                    <div class="health-title">Album Folder</div>
-                    <div><code>{{ path_health.target_path }}</code></div>
-                    <div class="muted" style="margin-top:8px;">
-                        Status:
-                        <span class="{% if path_health.target_exists %}health-ok{% else %}health-bad{% endif %}">
-                            {{ path_health.target_note or ('ok' if path_health.target_exists else 'missing') }}
-                        </span>
-                    </div>
-                </div>
-                {% endif %}
-                {% if path_health.config_warnings %}
-                <div class="health-card">
-                    <div class="health-title">Config Warnings</div>
-                    {% for warning in path_health.config_warnings %}
-                        <div class="health-warn">{{ warning }}</div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-            </div>
-            {% if path_health.target_diag %}
-                <div class="muted" style="margin-top:10px;">Diagnostics:</div>
-                <div class="log" style="margin-top:6px; margin-bottom:0; max-height:180px;">
-                    {% for line in path_health.target_diag %}{{ line }}<br>{% endfor %}
-                </div>
-            {% endif %}
-        </div>
-    {% endif %}
+    <div class="nav-bar">
+        <a href="/" class="nav-link {% if not missing_artwork_mode %}active{% endif %}">Search & Edit</a>
+        <a href="/missing-artwork" class="nav-link {% if missing_artwork_mode %}active{% endif %}">Missing Artwork</a>
+    </div>
 
     {% if missing_artwork_mode %}
         <div class="missing-summary">
@@ -178,7 +152,7 @@
 
             <div class="no-results" id="noResults" style="display:none;">No albums match your filter.</div>
         {% else %}
-            <div class="no-results">✅ All albums have artwork — nothing to fix!</div>
+            <div class="no-results">All albums have artwork. Nothing to fix.</div>
         {% endif %}
 
         <script>
@@ -208,7 +182,7 @@
         </script>
 
     {% elif not edit_mode %}
-        <form method="GET" style="background: #21262d; padding: 15px; border-radius: 6px;">
+        <form method="GET" class="panel" style="margin-top:0;">
             <div class="grid">
                 <input type="text" name="album" placeholder="Album Title..." value="{{ album }}">
                 <input type="text" name="albumartist" placeholder="Artist..." value="{{ albumartist }}">
@@ -218,26 +192,25 @@
 
         {% if results %}
             {% for res in results %}
-            <div style="background:#0d1117; border:1px solid #30363d; border-radius:6px; margin-bottom:24px;">
+            <div style="background:#fff; border:1px solid var(--line); border-radius:16px; margin-bottom:24px; box-shadow:0 10px 24px rgba(99,82,57,.05);">
 
                 {# ── Album header ─────────────────────────────────────────── #}
-                <div style="padding:12px 16px; border-bottom:1px solid #30363d; display:flex; justify-content:space-between; align-items:flex-start;">
+                <div style="padding:14px 18px; border-bottom:1px solid var(--line-soft); display:flex; justify-content:space-between; align-items:flex-start;">
                     <div>
-                        <strong style="font-size:15px;">{{ res.Album }}</strong><br>
-                        <small style="color:#8b949e;">{{ res.AlbumArtist }}</small>
-                        {% if res._folder_phys %}<br><small style="color:#6e7681; font-size:10px; font-family:monospace;">{{ res._folder_phys }}</small>{% endif %}
+                        <strong style="font-size:18px;">{{ res.Album }}</strong><br>
+                        <small style="color:var(--muted);">{{ res.AlbumArtist }}</small>
                     </div>
                     <div style="display:flex; gap:10px; align-items:center; flex-shrink:0; margin-left:16px;">
-                        <a href="{{ url_for('index', sel_album=res.Album, sel_artist=res.AlbumArtist) }}" style="color:#58a6ff; font-size:12px;">Edit Tags</a>
-                        <a href="{{ url_for('find_art_for_album', album=res.Album, albumartist=res.AlbumArtist) }}" style="color:#a371f7; font-size:12px;">Find Art</a>
+                        <a href="{{ url_for('index', sel_album=res.Album, sel_artist=res.AlbumArtist) }}" class="subtle-link" style="font-size:12px;">Edit Tags</a>
+                        <a href="{{ url_for('find_art_for_album', album=res.Album, albumartist=res.AlbumArtist) }}" class="subtle-link" style="font-size:12px;">Find Art</a>
                     </div>
                 </div>
 
                 {# ── Album-level tag editor ────────────────────────────────── #}
                 {% set loop_album = loop.index %}
-                <details style="border-bottom:1px solid #21262d;">
-                    <summary style="padding:8px 16px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
-                        <span style="color:#3fb950;">▶</span> Edit all discs (album level)
+                <details style="border-bottom:1px solid var(--line-soft);">
+                    <summary style="padding:10px 18px; font-size:13px; color:var(--muted); cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
+                        Edit all discs (album level)
                     </summary>
                     <div style="padding:12px 16px 16px;">
                         <form action="/update" method="POST">
@@ -259,19 +232,18 @@
 
                 {# ── Per-disc sections ─────────────────────────────────────── #}
                 {% for disc in res._discs %}
-                <details {% if not res._multi_disc %}open{% endif %} style="{% if not loop.last %}border-bottom:1px solid #21262d;{% endif %}">
-                    <summary style="padding:8px 16px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
-                        <span style="color:#58a6ff;">▶</span>
+                <details {% if not res._multi_disc %}open{% endif %} style="{% if not loop.last %}border-bottom:1px solid var(--line-soft);{% endif %}">
+                    <summary style="padding:10px 18px; font-size:13px; color:var(--muted); cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;">
                         {% if res._multi_disc %}Disc {{ disc.disc }} — {{ disc.tracks|length }} track(s){% else %}{{ disc.tracks|length }} track(s){% endif %}
                     </summary>
 
                     {# Track list #}
                     <table style="width:100%; border-collapse:collapse; font-size:11px; margin:0;">
                         {% for t in disc.tracks %}
-                        <tr style="border-bottom:1px solid #161b22;">
-                            <td style="padding:3px 8px 3px 24px; color:#8b949e; width:36px;">{{ t.Track or '—' }}</td>
-                            <td style="padding:3px 8px; color:#c9d1d9;">{{ t.Title or t.Uri.split('/')[-1] }}</td>
-                            <td style="padding:3px 8px; color:#8b949e; text-align:right; width:55px;">
+                        <tr style="border-bottom:1px solid var(--line-soft);">
+                            <td style="padding:6px 8px 6px 24px; color:var(--muted); width:36px;">{{ t.Track or '—' }}</td>
+                            <td style="padding:6px 8px; color:var(--text);">{{ t.Title or t.Uri.split('/')[-1] }}</td>
+                            <td style="padding:6px 8px; color:var(--muted); text-align:right; width:55px;">
                                 {% set dur = (t.Duration or 0)|int %}
                                 {% if dur %}{{ '%d:%02d' % (dur // 60, dur % 60) }}{% else %}—{% endif %}
                             </td>
@@ -281,7 +253,7 @@
 
                     {# Disc-level tag editor #}
                     {% if res._multi_disc %}
-                    <div style="padding:12px 16px 14px; background:#0d1117;">
+                    <div style="padding:12px 16px 14px; background:var(--paper-2);">
                         <form action="/update" method="POST">
                             <div class="grid" style="margin-bottom:10px;">
                                 {% for k, v in tags.items() %}
@@ -306,8 +278,8 @@
 
             {# ── Cross-album bulk update ───────────────────────────────────── #}
             {% if results|length > 1 %}
-            <details style="background:#161b22; border:1px solid #30363d; border-radius:6px; margin-top:8px;">
-                <summary style="padding:10px 14px; font-size:12px; color:#8b949e; cursor:pointer; list-style:none;">▶ Bulk update all {{ results|length }} albums</summary>
+            <details style="background:var(--paper-2); border:1px solid var(--line-soft); border-radius:16px; margin-top:8px;">
+                <summary style="padding:12px 16px; font-size:13px; color:var(--muted); cursor:pointer; list-style:none;">Bulk update all {{ results|length }} albums</summary>
                 <div style="padding:12px 16px 16px;">
                     <form action="/update" method="POST">
                         <input type="hidden" name="bulk" value="true">
@@ -331,7 +303,7 @@
     {% else %}
         {# Single unified form — tag inputs are shared between Save and Find Artwork actions #}
         <form id="editForm" action="/update" method="POST">
-            <h2 style="margin-bottom:14px;">Editing: {{ album_info.album }}</h2>
+            <h2 style="margin-bottom:14px; font-weight:500;">Editing: {{ album_info.album }}</h2>
             <div class="grid">
                 {% for k, v in tags.items() %}
                 <div>
@@ -354,12 +326,12 @@
         <div class="panel" style="margin-top:18px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h3 style="margin:0;">Tracks ({{ tracks|length }})</h3>
-                <button type="button" onclick="toggleTracks()" id="tracksToggle" style="background:none;border:1px solid #30363d;color:#8b949e;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;">Hide</button>
+                <button type="button" onclick="toggleTracks()" id="tracksToggle" style="background:#fff;border:1px solid var(--line);color:var(--muted);padding:4px 10px;border-radius:999px;font-size:11px;cursor:pointer;">Hide</button>
             </div>
             <div id="tracksTable">
             <table style="width:100%; border-collapse:collapse; font-size:12px;">
                 <thead>
-                    <tr style="color:#8b949e; border-bottom:1px solid #30363d; text-align:left;">
+                    <tr style="color:var(--muted); border-bottom:1px solid var(--line); text-align:left;">
                         <th style="padding:5px 8px; width:36px;">#</th>
                         <th style="padding:5px 8px;">Title</th>
                         <th style="padding:5px 8px; width:60px; text-align:right;">Duration</th>
@@ -372,15 +344,15 @@
                     {% if disc_val and disc_val != ns.current_disc %}
                         {% set ns.current_disc = disc_val %}
                         <tr>
-                            <td colspan="3" style="padding:6px 8px 3px 8px; color:#8b949e; font-size:11px; font-weight:600; letter-spacing:.05em; border-bottom:1px solid #30363d; background:#161b22;">
+                            <td colspan="3" style="padding:6px 8px 3px 8px; color:var(--muted); font-size:11px; font-weight:600; letter-spacing:.05em; border-bottom:1px solid var(--line); background:#f5eee0;">
                                 DISC {{ disc_val }}
                             </td>
                         </tr>
                     {% endif %}
-                    <tr style="border-bottom:1px solid #21262d;">
-                        <td style="padding:5px 8px; color:#8b949e;">{{ t.Track or t.get('track','') or '—' }}</td>
-                        <td style="padding:5px 8px; color:#c9d1d9;">{{ t.Title or t.get('title','') or t.Uri.split('/')[-1] }}</td>
-                        <td style="padding:5px 8px; color:#8b949e; text-align:right;">
+                    <tr style="border-bottom:1px solid var(--line-soft);">
+                        <td style="padding:5px 8px; color:var(--muted);">{{ t.Track or t.get('track','') or '—' }}</td>
+                        <td style="padding:5px 8px; color:var(--text);">{{ t.Title or t.get('title','') or t.Uri.split('/')[-1] }}</td>
+                        <td style="padding:5px 8px; color:var(--muted); text-align:right;">
                             {% set dur = (t.Duration or t.get('duration', 0))|int %}
                             {% if dur %}{{ '%d:%02d' % (dur // 60, dur % 60) }}{% else %}—{% endif %}
                         </td>
@@ -577,8 +549,8 @@
             </div>
 
             <style>
-            .source-filter-btn { background:#21262d; color:#8b949e; border:1px solid #30363d; padding:4px 10px; border-radius:12px; font-size:11px; cursor:pointer; font-weight:bold; }
-            .source-filter-btn.active { color:#fff; border-color:#58a6ff; background:#1f6feb33; }
+            .source-filter-btn { background:#fff; color:var(--muted); border:1px solid var(--line); padding:4px 10px; border-radius:999px; font-size:11px; cursor:pointer; font-weight:bold; }
+            .source-filter-btn.active { color:#fff; border-color:var(--accent); background:var(--accent); }
             </style>
             <script>
             function filterSource(btn) {
@@ -594,12 +566,78 @@
 
         <p style="text-align:center; margin-top:18px;">
             {% if from_missing %}
-                <a href="/missing-artwork" style="color:#f0883e;">← Back to Missing Artwork</a>
+                <a href="/missing-artwork" class="subtle-link">← Back to Missing Artwork</a>
                 &nbsp;&nbsp;
             {% endif %}
-            <a href="/" style="color:#f85149;">Back to Search</a>
+            <a href="/" class="subtle-link">Back to Search</a>
         </p>
     {% endif %}
+
+    <details class="advanced">
+        <summary>Advanced Troubleshooting</summary>
+        <div class="advanced-body">
+            {% if session.last_action_log %}
+                <div class="log"><strong>Transaction Log</strong><br>{% for line in session.last_action_log %}{{ line }}<br>{% endfor %}</div>
+            {% else %}
+                <div class="muted" style="margin-bottom:12px;">No troubleshooting log for this request.</div>
+            {% endif %}
+
+            {% if path_health %}
+                <div class="health-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+                        <strong>Path Health</strong>
+                        <span class="muted">Request ID: <code>{{ path_health.request_id }}</code></span>
+                    </div>
+                    <div class="health-grid">
+                        <div class="health-card">
+                            <div class="health-title">Music Base Path</div>
+                            <div><code>{{ path_health.music_base_path }}</code></div>
+                            <div class="muted" style="margin-top:8px;">
+                                Exists:
+                                <span class="{% if path_health.base_exists %}health-ok{% else %}health-bad{% endif %}">
+                                    {{ 'yes' if path_health.base_exists else 'no' }}
+                                </span>
+                                | Directory:
+                                <span class="{% if path_health.base_is_dir %}health-ok{% else %}health-bad{% endif %}">
+                                    {{ 'yes' if path_health.base_is_dir else 'no' }}
+                                </span>
+                                | Writable:
+                                <span class="{% if path_health.base_writable %}health-ok{% else %}health-warn{% endif %}">
+                                    {{ 'yes' if path_health.base_writable else 'no' }}
+                                </span>
+                            </div>
+                        </div>
+                        {% if path_health.target_path %}
+                        <div class="health-card">
+                            <div class="health-title">Album Folder</div>
+                            <div><code>{{ path_health.target_path }}</code></div>
+                            <div class="muted" style="margin-top:8px;">
+                                Status:
+                                <span class="{% if path_health.target_exists %}health-ok{% else %}health-bad{% endif %}">
+                                    {{ path_health.target_note or ('ok' if path_health.target_exists else 'missing') }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if path_health.config_warnings %}
+                        <div class="health-card">
+                            <div class="health-title">Config Warnings</div>
+                            {% for warning in path_health.config_warnings %}
+                                <div class="health-warn">{{ warning }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if path_health.target_diag %}
+                        <div class="muted" style="margin-top:10px;">Diagnostics:</div>
+                        <div class="log" style="margin-top:6px; margin-bottom:0; max-height:180px;">
+                            {% for line in path_health.target_diag %}{{ line }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </details>
 </div>
 </body>
 </html>
